@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magnetic Watch Strap</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #008a81; --bg: #f5f5f5; --white: #fff; --border: #f2f2f2; --text-muted: #888; }
+        * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: #333; }
+        .container { max-width: 500px; margin: 0 auto; background: var(--white); min-height: 100vh; position: relative; }
+        
+        .product-swiper { width: 100%; aspect-ratio: 1/1; background: #fafafa; margin-top: 0; }
+        
+        /* Flash Sale bar */
+        .flash-sale-bar { color: white; display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; }
+        .fs-left { display: flex; flex-direction: column; }
+        .fs-label { font-size: 16px; font-weight: 900; text-transform: uppercase; font-style: italic; }
+        .fs-subtext { font-size: 9px; font-weight: 700; opacity: 0.9; }
+        .fs-right { display: flex; flex-direction: column; align-items: flex-end; }
+        .fs-timer-label { font-size: 10px; font-weight: 700; margin-bottom: 4px; }
+        .timer-box { background: rgba(0,0,0,0.3); padding: 3px 8px; border-radius: 3px; font-size: 13px; font-weight: 900; font-family: monospace; }
+        
+        .p-info { padding: 15px; border-bottom: 1px solid var(--border); background: #fff; }
+        .p-price-now { font-size: 1.8rem; color: var(--primary); font-weight: 800; }
+        .p-price-was { font-size: 0.85rem; color: #999; text-decoration: line-through; }
+        .p-discount-tag { background: #fee2e2; color: #ef4444; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+        .p-title { font-size: 1rem; font-weight: 600; line-height: 1.4; margin-bottom: 10px; }
+        
+        /* Store Section Bar */
+        .shop-section { display: flex; align-items: center; gap: 12px; padding: 15px; border-bottom: 8px solid #f1f1f1; background: #fff; }
+        .shop-logo { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 1px solid #eee; }
+        .shop-info { flex: 1; }
+        .shop-name { font-size: 14px; font-weight: 700; color: #333; }
+        .shop-meta { font-size: 11px; color: #888; margin-top: 2px; }
+
+        .s-section { padding: 15px; border-bottom: 8px solid #f1f1f1; background: #fff; }
+        .s-section-title { font-weight: 800; font-size: 13px; color: #333; text-transform: uppercase; }
+        
+        /* Horizontal Variants Scroll */
+        .variant-scroll-container { display: flex; gap: 10px; overflow-x: auto; padding: 5px 0 15px; scrollbar-width: none; -ms-overflow-style: none; }
+        .variant-scroll-container::-webkit-scrollbar { display: none; }
+        .variant-card { flex: 0 0 100px; border: 1px solid #eee; border-radius: 4px; padding: 4px; position: relative; cursor: pointer; transition: 0.2s; background: #fff; }
+        .v-card-img { width: 100%; aspect-ratio: 1/1; overflow: hidden; border-radius: 2px; margin-bottom: 6px; }
+        .v-card-img img { width: 100%; height: 100%; object-fit: cover; }
+        .v-card-name { font-size: 11px; text-align: center; color: #555; font-weight: 500; height: 32px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .v-check { position: absolute; top: 0; right: 0; background: var(--primary); color: #fff; width: 16px; height: 16px; border-radius: 0 3px 0 8px; font-size: 9px; display: none; align-items: center; justify-content: center; z-index: 2; }
+        .variant-card.active { border-color: var(--primary); }
+        .variant-card.active .v-card-name { color: var(--primary); font-weight: 700; }
+        .variant-card.active .v-check { display: flex; }
+
+        .shipping-box { display: flex !important; align-items: center; gap: 12px; padding: 15px; border-bottom: 8px solid #f1f1f1; background: #fff; cursor: pointer; }
+        .shipping-icon { color: #26aa99; font-size: 18px; }
+        .shipping-text { flex: 1; }
+        .shipping-title { font-size: 12px; font-weight: 600; color: #26aa99; display: flex; align-items: center; gap: 6px; }
+        .shipping-desc { font-size: 11px; color: #888; margin-top: 2px; }
+        
+        /* Features Section */
+        .s-section-features { background: #fff; border-bottom: 8px solid #f1f1f1; }
+        .features-vertical-list { display: flex; flex-direction: column; }
+        .feature-vertical-item { padding: 0 0 30px 0; }
+        .feature-img-large { width: 100%; height: auto; display: block; }
+        .feature-content-large { padding: 15px 20px; }
+        .feature-title-large { font-size: 15px; font-weight: 800; color: #333; margin-bottom: 8px; }
+        .feature-desc-large { font-size: 12px; color: #666; line-height: 1.6; }
+
+        .dropdown-trigger { padding: 15px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; cursor: pointer; color: #444; border-bottom: 1px solid #f8f8f8;}
+        .dropdown-content { padding: 0 15px 15px; font-size: 13px; color: #666; white-space: pre-wrap; line-height: 1.6; display: none; }
+        .dropdown-content.active { display: block; }
+        
+        .s-testimonial-item { padding: 15px 0; border-bottom: 1px solid #f8f8f8; }
+        .st-header { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+        .st-avatar { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #eee; }
+        .st-name { font-size: 12px; font-weight: 600; color: #333; }
+        .st-stars { color: #f1c40f; font-size: 9px; margin: 2px 0; }
+        .st-meta { font-size: 10px; color: #999; }
+        .st-text { font-size: 12px; color: #444; line-height: 1.6; margin-bottom: 10px; }
+        .st-media img { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #eee; }
+        
+        .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 20px; }
+        .lightbox-container { background: transparent; padding: 0; border-radius: 12px; width: 70%; max-width: 350px; position: relative; }
+        .lightbox img { width: 100%; height: auto; border-radius: 12px; display: block; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .lightbox-close { position: absolute; top: -40px; right: 0; color: #fff; font-size: 32px; cursor: pointer; }
+
+        /* Variant Summary styles - FIXED SMALLER SIZING */
+        .summary-card { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #f0f0f0; border-radius: 8px; margin-bottom: 15px; background: #fafafa; }
+        .summary-img { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; border: 1px solid #eee; flex-shrink: 0; }
+        .summary-info { flex: 1; min-width: 0; }
+        .summary-title { font-size: 12px; font-weight: 700; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .summary-variant-name { font-size: 10px; font-weight: 600; color: #888; background: #eee; padding: 2px 8px; border-radius: 3px; display: inline-block; margin-top: 3px; }
+        .summary-check { margin-left: 8px; color: #26aa99; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="swiper product-swiper" id="main-slider"><div class="swiper-wrapper"><div class="swiper-slide"><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=1740&q=80" id="main-product-img" style="width:100%; height:100%; object-fit:contain;"></div><div class="swiper-slide"><img src="https://p16-images-common-sign-sg.tokopedia-static.net/tos-maliva-i-o3syd03w52-us/267ff8731fab48229de3368f8a33c64b~tplv-o3syd03w52-resize-jpeg:700:0.jpeg?lk3s=0ccea506&x-expires=1772303671&x-signature=51YaF%2BcaEsngDyImnCSV7jgH3BU%3D&x-signature-webp=SKAOJ11OZpxKm64eJF3gMQUlhs8%3D"  style="width:100%; height:100%; object-fit:contain;"></div><div class="swiper-slide"><img src="https://p16-images-common-sign-sg.tokopedia-static.net/tos-maliva-i-o3syd03w52-us/b4e92a24660748f59ab946b3a451f649~tplv-o3syd03w52-resize-jpeg:700:0.jpeg?lk3s=0ccea506&x-expires=1772303671&x-signature=m2BFKFrx3H62y3JfBGIwf%2Ffg%2BMc%3D&x-signature-webp=M%2B9Epn%2FxZ85gYOpQaPAc%2F9Vsc0o%3D"  style="width:100%; height:100%; object-fit:contain;"></div><div class="swiper-slide"><img src="https://p16-images-common-sign-sg.tokopedia-static.net/tos-maliva-i-o3syd03w52-us/dc6ab0cdc13c44b6ad3ee096bafc438c~tplv-o3syd03w52-resize-jpeg:700:0.jpeg?lk3s=0ccea506&x-expires=1772303671&x-signature=WMs%2BVOfvY6OtaQFOsW9z8vkVLpk%3D&x-signature-webp=E7N7FxG2dET%2B3VOugfgm6Fe7VFQ%3D"  style="width:100%; height:100%; object-fit:contain;"></div><div class="swiper-slide"><img src="https://p19-images-common-sign-sg.tokopedia-static.net/tos-maliva-i-o3syd03w52-us/977fe95324794f02a265bf6b518c8a30~tplv-o3syd03w52-resize-jpeg:700:0.jpeg?lk3s=0ccea506&x-expires=1772303671&x-signature=9ih9Bk01OlTE7HBMYOfGpFGIL6g%3D&x-signature-webp=zP5K9oRNWQTOJOdYaEp2GQCxkhw%3D"  style="width:100%; height:100%; object-fit:contain;"></div><div class="swiper-slide"><img src="https://p16-images-common-sign-sg.tokopedia-static.net/tos-maliva-i-o3syd03w52-us/51f2055a987f4d50854292842b65ca9d~tplv-o3syd03w52-resize-jpeg:700:0.jpeg?lk3s=0ccea506&x-expires=1772303671&x-signature=KfstgVeXqsUAgjQaZGW%2FJBnQI9M%3D&x-signature-webp=VAiXS5XRLdr3Vuuyvt4EY9X96Fg%3D"  style="width:100%; height:100%; object-fit:contain;"></div><div class="swiper-slide"><img src="https://down-id.img.susercontent.com/file/sg-11134201-7rbmp-m5y6fzmyhq3c6e.webp"  style="width:100%; height:100%; object-fit:contain;"></div><div class="swiper-slide"><img src="https://down-id.img.susercontent.com/file/sg-11134201-7rbk8-m5y6fzzpxnls4d.webp"  style="width:100%; height:100%; object-fit:contain;"></div></div><div class="swiper-pagination"></div></div>
+        
+        
+        <div class="flash-sale-bar" style="background: #008a81;">
+            <div class="fs-left">
+                <div class="fs-label">RAMADHAN SALE !!</div>
+                <div class="fs-subtext">PROMO SPESIAL HARI INI</div>
+            </div>
+            <div class="fs-right">
+                <div class="fs-timer-label"><i class="fas fa-clock"></i> BERAKHIR DALAM</div>
+                <div class="timer-box" id="timer">00 : 00 : 00</div>
+            </div>
+        </div>
+
+        <div class="p-info">
+            <div class="p-price-row" style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                <span class="p-price-now" id="display-price">Rp 149.000</span>
+                <span class="p-price-was">Rp 249.000</span>
+                <span class="p-discount-tag">-40%</span>
+            </div>
+            <h1 class="p-title">Magnetic Watch Strap</h1>
+            
+            <div style="font-size: 11px; color: #757575; display:flex; align-items:center; gap:8px;">
+                <span style="color:#f1c40f">★</span> 4.9 
+                <span style="color:#ddd">|</span> 1.2RB Penilaian 
+                <span style="color:#ddd">|</span> 2.5RB+ Terjual
+            </div>
+        </div>
+
+        <!-- Store Info Section -->
+        <div class="shop-section">
+            <img src="https://down-id.img.susercontent.com/file/sg-11134201-7rbkh-m5y6fx1q8pkwf9.webp" class="shop-logo">
+            <div class="shop-info">
+                <div class="shop-name">Watch Accessories</div>
+                <div class="shop-meta">Aktif 1 jam lalu | Kota Jakarta</div>
+            </div>
+        </div>
+
+        
+        <div class="s-section">
+            <div class="s-section-header">
+                <div class="s-section-title">Pilihan: <span id="selected-variant-name" style="color:#008a81; font-weight:500;"></span></div>
+            </div>
+            <div class="variant-scroll-container">
+                
+                    <div class="variant-card active" onclick="selectVariant(this, '149000', 'Advanced Blue', 'https://i5.walmartimages.com/asr/44266fdf-6664-4048-bc49-b11853c562df.a4a014c953258844c4a2ed680fb7517d.jpeg?odnHeight=640&odnWidth=640&odnBg=FFFFFF')">
+                        <div class="v-card-img">
+                            <img src="https://i5.walmartimages.com/asr/44266fdf-6664-4048-bc49-b11853c562df.a4a014c953258844c4a2ed680fb7517d.jpeg?odnHeight=640&odnWidth=640&odnBg=FFFFFF">
+                        </div>
+                        <div class="v-card-name">Advanced Blue</div>
+                        <div class="v-check"><i class="fas fa-check"></i></div>
+                    </div>
+                
+                    <div class="variant-card " onclick="selectVariant(this, '149000', 'Midnight Blue', 'https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/131a75c94def4c74b0ba034d5e07e76f~.jpeg.webp')">
+                        <div class="v-card-img">
+                            <img src="https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/131a75c94def4c74b0ba034d5e07e76f~.jpeg.webp">
+                        </div>
+                        <div class="v-card-name">Midnight Blue</div>
+                        <div class="v-check"><i class="fas fa-check"></i></div>
+                    </div>
+                
+                    <div class="variant-card " onclick="selectVariant(this, '149000', 'Wine Red', 'https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/b1ad838cbc3443e681a23cda9264aa22~.jpeg.webp')">
+                        <div class="v-card-img">
+                            <img src="https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/b1ad838cbc3443e681a23cda9264aa22~.jpeg.webp">
+                        </div>
+                        <div class="v-card-name">Wine Red</div>
+                        <div class="v-check"><i class="fas fa-check"></i></div>
+                    </div>
+                
+                    <div class="variant-card " onclick="selectVariant(this, '149000', 'Black', 'https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/53d42a1f385c41ab8e582259262483a8~.jpeg.webp')">
+                        <div class="v-card-img">
+                            <img src="https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/53d42a1f385c41ab8e582259262483a8~.jpeg.webp">
+                        </div>
+                        <div class="v-card-name">Black</div>
+                        <div class="v-check"><i class="fas fa-check"></i></div>
+                    </div>
+                
+                    <div class="variant-card " onclick="selectVariant(this, '149000', 'Deep Purple', 'https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/4f4fb04ffed541a3b0116981621c4a9a~.jpeg.webp')">
+                        <div class="v-card-img">
+                            <img src="https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/4f4fb04ffed541a3b0116981621c4a9a~.jpeg.webp">
+                        </div>
+                        <div class="v-card-name">Deep Purple</div>
+                        <div class="v-check"><i class="fas fa-check"></i></div>
+                    </div>
+                
+                    <div class="variant-card " onclick="selectVariant(this, '149000', 'Yellow', 'https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/43c69512110a4d01be99b5b6e7bc5d96~.jpeg.webp')">
+                        <div class="v-card-img">
+                            <img src="https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/43c69512110a4d01be99b5b6e7bc5d96~.jpeg.webp">
+                        </div>
+                        <div class="v-card-name">Yellow</div>
+                        <div class="v-check"><i class="fas fa-check"></i></div>
+                    </div>
+                
+                    <div class="variant-card " onclick="selectVariant(this, '149000', 'Pink', 'https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/09fd7862d5864bfeb8433d5a569699e9~.jpeg.webp')">
+                        <div class="v-card-img">
+                            <img src="https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/09fd7862d5864bfeb8433d5a569699e9~.jpeg.webp">
+                        </div>
+                        <div class="v-card-name">Pink</div>
+                        <div class="v-check"><i class="fas fa-check"></i></div>
+                    </div>
+                
+                    <div class="variant-card " onclick="selectVariant(this, '149000', 'Lilac', 'https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/1cd1e5b0adc94065b694c842348aafe3~.jpeg.webp')">
+                        <div class="v-card-img">
+                            <img src="https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/1cd1e5b0adc94065b694c842348aafe3~.jpeg.webp">
+                        </div>
+                        <div class="v-card-name">Lilac</div>
+                        <div class="v-check"><i class="fas fa-check"></i></div>
+                    </div>
+                
+                    <div class="variant-card " onclick="selectVariant(this, '149000', 'Orange', 'https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/7d6063ae7d624b9da7a3cb485a2ef7fb~.jpeg.webp')">
+                        <div class="v-card-img">
+                            <img src="https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/7d6063ae7d624b9da7a3cb485a2ef7fb~.jpeg.webp">
+                        </div>
+                        <div class="v-card-name">Orange</div>
+                        <div class="v-check"><i class="fas fa-check"></i></div>
+                    </div>
+                
+                    <div class="variant-card " onclick="selectVariant(this, '149000', 'White', 'https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/dae677bc806244baaaeebbf68b450972~.jpeg.webp')">
+                        <div class="v-card-img">
+                            <img src="https://images.tokopedia.net/img/cache/700/o3syd0/1997/1/1/dae677bc806244baaaeebbf68b450972~.jpeg.webp">
+                        </div>
+                        <div class="v-card-name">White</div>
+                        <div class="v-check"><i class="fas fa-check"></i></div>
+                    </div>
+                
+            </div>
+        </div>
+
+        <div class="shipping-box" onclick="scrollToOrder()">
+            <div class="shipping-icon"><i class="fas fa-truck-fast"></i></div>
+            <div class="shipping-text">
+                <div class="shipping-title" id="dynamic-shipping-date">Garansi Tiba: ...</div>
+                <div class="shipping-desc">Dapatkan Jaminan Ongkir s/d 20RB</div>
+            </div>
+            <i class="fas fa-chevron-right" style="color:#ccc; font-size:10px;"></i>
+        </div>
+
+        <div style="background: #fff; border-bottom: 8px solid #f1f1f1;">
+            <div class="dropdown-trigger active" onclick="toggleDropdown(this)">DESKRIPSI PRODUK <i class="fas fa-chevron-down"></i></div>
+            <div class="dropdown-content active">22mm 20mm Quick Release Magnetic Silicone Strap for Tali Jam Tangan Smartwatch</div>
+            
+            <div class="dropdown-trigger" onclick="toggleDropdown(this)">PANDUAN UKURAN <i class="fas fa-chevron-down"></i></div>
+            <div class="dropdown-content">-SIZE 20mm for ：
+Samsung: Gear S2 Classic
+Gear/ Gear Sport
+Galaxy watch (42mm)
+Galaxy watch active/active 2（40mm/44mm）
+Galaxy watch 3 (41mm)
+Galaxy Watch 4 （40mm/44mm）/Classic 42mm 46mm
+Galaxy watch 5 （40mm/44mm）/Classic 45mm
+Galaxy Watch 6 （40mm/44mm）/Classic 43mm 47mm
+Galaxy Watch 7 （40mm/44mm）
+Galaxy Watch FE
+Amazfit：GTR 42mm/GTR Mini
+GTS/GTS Mini
+GTS 2/ GTS 2e/GTS 2 mini
+GTS 3
+GTS 4/GTS 4 Mini
+Bip/Bip lite/Bip 1S
+Bip U/Bip U Pro
+Bip S/Bip S Lite
+Bip 3/Bip3 pro
+Huawei : GT (42mm),GT 2 (42mm),GT 2e (42mm),GT 3 (42mm),Watch 3 (42mm)
+Garmin : Vivoactive 3 / Vivoactive 3 Music/Vivoactive 5/Active5
+Venu/Venu Sq/Venu 2 plus
+Vivomove/Vivomove HR
+Forerunner 645/645music, 245/245 music,Trend,158/55
+VivoMove/VivoMove Luxe/style
+Ticwatch：Ticwatch E3,E/2/GTH
+Aolon：GTR MINI/GTR/GTR 2/Q13/Q15/RUSH S/Q9 Pro/ADVS2
+And other traditional or Smart Watches with standard 20 mm lug width.
+
+-SIZE 22mm for：
+Samsung: Gear S4 46mm
+Gear S3 Frontier/Classic
+Galaxy watch 46mm
+Galaxy watch 3(45mm)
+Amazfit：BIP5/Pace
+GTR 47mm
+GTR 2/2e
+GTR 3 / 3 pro
+GTR 4
+Stratos Watch/2/2s/3
+Huawei : GT (46mm)/GT Runner
+GT 2 (46mm)/GT 2e (46mm)
+GT 3 (46mm)/GT 3 PRO (46mm)
+GT 4 (46mm)/WATCH Ultimate
+GT 5 (46mm)/GT 5 PRO(46mm)
+Watch 3 (46mm)/Watch 3 Pro (48mm)
+Watch 4 (46mm)/Watch 4 Pro (48mm)
+Honor : Watch GS PRO/ Watch Dream,Magicwatch 1/MagicWatch2 46mm
+Xiaomi : Watch S1/S1 pro/S1 active, watch color/color2, Watch S2, Watch S3,Watch S4
+Redmi ：Watch 5 active/mi watch 5 lite
+Garmin : Vivoactive 4,Venu 3/Venu 2, Forerunner 265/265 music, 255/255 music
+Realme: Watch S/S pro, Watch 2/2 Pro,Watch 3
+Ticwatch：Pro/2020/2021,Pro3/Pro3 lite/ProX, GTX,E2
+Aolon: GT5 Pro/Tetra S2/Tetra R2/Curve/GTS/Mars R3/Cross/Navi R3/ECG/GT22/Foom S3
+Itel: Smart Watch 011 /12
+And other traditional or Smart Watches with standard 22mm lug width.</div>
+            <div class="dropdown-trigger" onclick="toggleDropdown(this)">SPESIFIKASI TEKNIS <i class="fas fa-chevron-down"></i></div>
+            <div class="dropdown-content">Product Description
+Condition: 100% Brand New
+Packing Include: 1*silicone Strap for Watch(without watch)
+[Premium Silicone Material]: Crafted from high-quality silicone, this band is built to last. Its sweat and water-resistant,durability ensures that you can wear your Watch with confidence, whether you're hitting the gym or attending a formal event.</div>
+        </div>
+
+        
+        <div class="s-section-features">
+            <div style="padding: 20px 15px 5px; font-weight: 800; font-size: 13px; color: #888; text-transform: uppercase; letter-spacing: 1px;">Fitur Unggulan</div>
+            <div class="features-vertical-list">
+                
+                    <div class="feature-vertical-item">
+                        <img src="https://i5.walmartimages.com/asr/364c02c7-f02e-4e5b-91b1-c398980bf226.588eb7e050cd3103d20c71354abed0e4.jpeg?odnHeight=640&odnWidth=640&odnBg=FFFFFF" class="feature-img-large">
+                        <div class="feature-content-large">
+                            <div class="feature-title-large">Pengunci Magnetik D-Buckle</div>
+                            <div class="feature-desc-large">Kemudahan pasang-lepas instan dengan daya rekat kuat yang menjamin keamanan jam tangan Anda secara elegan.</div>
+                        </div>
+                    </div>
+                
+                    <div class="feature-vertical-item">
+                        <img src="https://i5.walmartimages.com/asr/8b1b5525-f253-48e1-b12e-9c1b8c643dbf.8659e09c51d47c5f18506b42013c8d6b.jpeg?odnHeight=640&odnWidth=640&odnBg=FFFFFF" class="feature-img-large">
+                        <div class="feature-content-large">
+                            <div class="feature-title-large">Kenyamanan Silikon Premium</div>
+                            <div class="feature-desc-large">Material lembut anti-iritasi dan tahan keringat, menghadirkan kenyamanan mewah untuk pemakaian sepanjang hari.</div>
+                        </div>
+                    </div>
+                
+                    <div class="feature-vertical-item">
+                        <img src="https://i5.walmartimages.com/asr/5404f260-af63-4718-ad4a-681804579382.3f845dbebb9113bba918a89d8709721d.jpeg?odnHeight=640&odnWidth=640&odnBg=FFFFFF" class="feature-img-large">
+                        <div class="feature-content-large">
+                            <div class="feature-title-large">Estetika Sporty Berkelas</div>
+                            <div class="feature-desc-large">Desain modern yang memadukan ketangguhan material olahraga dengan tampilan visual mewah untuk setiap kesempatan.</div>
+                        </div>
+                    </div>
+                
+                    <div class="feature-vertical-item">
+                        <img src="https://p16-oec-va.ibyteimg.com/tos-maliva-i-o3syd03w52-us/672665d67a154715b2d5e9b77e4f90ab~tplv-o3syd03w52-resize-webp:800:800.webp?dr=15584&t=555f072d&ps=933b5bde&shp=6ce186a1&shcp=e1be8f53&idc=my&from=1826719393" class="feature-img-large">
+                        <div class="feature-content-large">
+                            <div class="feature-title-large">Fit Presisi Sempurna</div>
+                            <div class="feature-desc-large">Mekanisme pengaturan ukuran yang akurat memastikan jam tangan melekat nyaman dan rapi di pergelangan.</div>
+                        </div>
+                    </div>
+                
+            </div>
+        </div>
+
+        
+        <div class="s-section">
+            <div class="s-section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <div class="s-section-title">PENILAIAN PRODUK</div>
+                <div style="color:#008a81; font-size:12px; font-weight:600; cursor:pointer;">Lihat Semua ></div>
+            </div>
+            <div class="s-testimonial-list">
+                
+                    <div class="s-testimonial-item">
+                        <div class="st-header">
+                            <img src="https://down-id.img.susercontent.com/file/id-11134233-82250-mg08oapicqo897_tn" class="st-avatar">
+                            <div class="st-user-info">
+                                <div class="st-name"> luthfialamsya</div>
+                                <div class="st-stars">★★★★★</div>
+                                <div class="st-meta"><span class="dynamic-date" data-days-ago="7"></span></div>
+                            </div>
+                        </div>
+                        <div class="st-text">Modelnya kereen, quick release magnetik. Praktis. Kokoh ga goyang, di setel ny mudah. Semog awet dipakai keringetan dan breatheble</div>
+                        <div class="st-media"><img src="https://p16-images-sign-sg.tokopedia-static.net/tos-alisg-i-aphluv4xwc-sg/738b172ce81c4bb0a65fef3afbf75d1a~tplv-aphluv4xwc-resize-jpeg:600:0.webp?lk3s=fddc9f6c&x-expires=1772304434&x-signature=3o3j5LK%2BOsQuhCMzuHPYAuMxPCI%3D&x-signature-webp=3o3j5LK%2BOsQuhCMzuHPYAuMxPCI%3D&ect=4g" onclick="openLightbox('https://p16-images-sign-sg.tokopedia-static.net/tos-alisg-i-aphluv4xwc-sg/738b172ce81c4bb0a65fef3afbf75d1a~tplv-aphluv4xwc-resize-jpeg:600:0.webp?lk3s=fddc9f6c&x-expires=1772304434&x-signature=3o3j5LK%2BOsQuhCMzuHPYAuMxPCI%3D&x-signature-webp=3o3j5LK%2BOsQuhCMzuHPYAuMxPCI%3D&ect=4g')" style="cursor:pointer;"></div>
+                    </div>
+                
+                    <div class="s-testimonial-item">
+                        <div class="st-header">
+                            <img src="https://down-id.img.susercontent.com/file/id-11134233-8224w-mh0fi4r61p8o15_tn" class="st-avatar">
+                            <div class="st-user-info">
+                                <div class="st-name">Bambang</div>
+                                <div class="st-stars">★★★★★</div>
+                                <div class="st-meta"><span class="dynamic-date" data-days-ago="6"></span></div>
+                            </div>
+                        </div>
+                        <div class="st-text">Mantap galaxy watch ku jadi makin keren dan nyaman dipake🤩 semoga awet aamiin...</div>
+                        <div class="st-media"><img src="https://down-id.img.susercontent.com/file/id-11134103-7ra0s-mb3gofmk3d7d01.webp" onclick="openLightbox('https://down-id.img.susercontent.com/file/id-11134103-7ra0s-mb3gofmk3d7d01.webp')" style="cursor:pointer;"></div>
+                    </div>
+                
+                    <div class="s-testimonial-item">
+                        <div class="st-header">
+                            <img src="https://down-id.img.susercontent.com/file/id-11134233-7ra0l-mbqh7gzgrtk447_tn" class="st-avatar">
+                            <div class="st-user-info">
+                                <div class="st-name">Tiara</div>
+                                <div class="st-stars">★★★★★</div>
+                                <div class="st-meta"><span class="dynamic-date" data-days-ago="4"></span></div>
+                            </div>
+                        </div>
+                        <div class="st-text">Wine red nya bagus banget ini kak suka deh</div>
+                        <div class="st-media"><img src="https://p16-images-sign-sg.tokopedia-static.net/tos-alisg-i-aphluv4xwc-sg/530e30164bcf4fcbbacd7a48eaf13080~tplv-aphluv4xwc-resize-jpeg:600:0.webp?lk3s=fddc9f6c&x-expires=1772304434&x-signature=EoSMWnj8Cp%2BTos%2BO3PqGczJ0m3c%3D&x-signature-webp=EoSMWnj8Cp%2BTos%2BO3PqGczJ0m3c%3D&ect=4g" onclick="openLightbox('https://p16-images-sign-sg.tokopedia-static.net/tos-alisg-i-aphluv4xwc-sg/530e30164bcf4fcbbacd7a48eaf13080~tplv-aphluv4xwc-resize-jpeg:600:0.webp?lk3s=fddc9f6c&x-expires=1772304434&x-signature=EoSMWnj8Cp%2BTos%2BO3PqGczJ0m3c%3D&x-signature-webp=EoSMWnj8Cp%2BTos%2BO3PqGczJ0m3c%3D&ect=4g')" style="cursor:pointer;"></div>
+                    </div>
+                
+                    <div class="s-testimonial-item">
+                        <div class="st-header">
+                            <img src="https://ui-avatars.com/api/?name=Sarah" class="st-avatar">
+                            <div class="st-user-info">
+                                <div class="st-name">Sarah</div>
+                                <div class="st-stars">★★★★★</div>
+                                <div class="st-meta"><span class="dynamic-date" data-days-ago="11"></span></div>
+                            </div>
+                        </div>
+                        <div class="st-text">Udah berkali kali beli disini dan puas terus</div>
+                        <div class="st-media"><img src="https://down-id.img.susercontent.com/file/id-11134103-7rbk7-m9v8bwi2kdfx64.webp" onclick="openLightbox('https://down-id.img.susercontent.com/file/id-11134103-7rbk7-m9v8bwi2kdfx64.webp')" style="cursor:pointer;"></div>
+                    </div>
+                
+            </div>
+        </div>
+
+        <div id="order-section" style="padding:25px 15px; background:#fff;">
+            <div id="variant-summary"></div>
+            <h3 style="text-align:center; font-weight:900; color:var(--primary); font-size:14px; margin-bottom:15px; text-transform:uppercase;">Formulir Pemesanan</h3>
+            <!-- OrderOnline Embed Code - v8.0.2 --> <div class="ooef"> <form class="orderonline-embed-form" data-username="nava" data-product-slug="magnetic-watch-strap" data-product-id="69a3075c65ad3da1cb038cc6" id="oo-embed-form-magnetic-watch-strap-218" data-origin="orderonline"> <div class="ooef-loader"><style>.ooef-loader{visibility: hidden;opacity: 0;position: absolute;left: 0;right: 0;top: 0;bottom: 0;display: flex;justify-content: center;align-items: center;flex-direction: column;animation: ooLoadingIn 10s ease;-webkit-animation: ooLoadingIn 10s ease;animation-fill-mode: forwards;overflow: hidden}@keyframes ooLoadingIn{0%{visibility: hidden;opacity: 0}20%{visibility: visible;opacity: 0}100%{visibility: visible;opacity: 1}}@-webkit-keyframes ooLoadingIn{0%{visibility: hidden;opacity: 0}20%{visibility: visible;opacity: 0}100%{visibility: visible;opacity: 1}}.ooef-loader>div,.ooef-loader>div:after{border-radius: 50%;width: 2.5rem;height: 2.5rem}.ooef-loader>div{font-size: 10px;position: relative;text-indent: -9999em;border: .25rem solid #f5f5f5;border-left: .25rem solid #55c4cf;-webkit-transform: translateZ(0);-ms-transform: translateZ(0);transform: translateZ(0);-webkit-animation: ooLoading 1.1s infinite linear;animation: ooLoading 1.1s infinite linear}.ooef-loader.error>div{border-left: .25rem solid #ff4500;animation-duration: 5s}@-webkit-keyframes ooLoading{0%{-webkit-transform: rotate(0);transform: rotate(0)}100%{-webkit-transform: rotate(360deg);transform: rotate(360deg)}}@keyframes ooLoading{0%{-webkit-transform: rotate(0);transform: rotate(0)}100%{-webkit-transform: rotate(360deg);transform: rotate(360deg)}}</style><div aria-live="polite" role="status"><div>Loading...</div></div></div> </form> </div> <script> if (typeof xLogError != 'function') { var xLogError = function (error) { var req = new XMLHttpRequest(); var payload = JSON.stringify({ url: document.location.href, line: error.line, stack: error.stack }); var params = 'message=' + encodeURIComponent(error.name) + '&payload=' + encodeURIComponent(payload) + '&type=embed&level=error'; req.open('POST', 'https://api.orderonline.id/log', true); req.setRequestHeader('Content-type', 'application/x-www-form-urlencoded'); req.send(params); }; } try { if (typeof xEmbedScript != 'function') { var xEmbedScript = function () { !function(w, d, e, v, id, t, s) { if (d.getElementById(id)) return; t = d.createElement(e);t.async = !0;t.src = v;t.id = id; s = d.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://cdn.orderonline.id/js/embed-v2-slim.min.js?v=8.0.2', 'oo-embed-js'); }; } if (typeof xEmbedInit != 'function') { var xEmbedInit = function (w, n) { if (w.ooe) return; n = w.ooe = function() { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!w._ooe) w._ooe = n; n.push = n;n.loaded = !0;n.version = '8.0.2';n.queue = []; }; } xEmbedInit(window); ooe('setup', 'redirect', 'https://nava.orderonline.id'); ooe('init', '5f119cd08dcbdb2737678706', '69a3075c65ad3da1cb038cc6', '69a3075c65ad3da1cb038cc7', 'oo-embed-form-magnetic-watch-strap-218', {"mode":"page","action":"Klik untuk pemesanan","title":"Form Pemesanan","triggerPixel":true,"triggerGtm":false}); if (!window.jQuery) { !function(w, d, e, v, id, t, s) { if (d.getElementById(id)) return; t = d.createElement(e);t.async = !0;t.src = v;t.id = id; t.addEventListener('load', xEmbedScript); s = d.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://cdn.orderonline.id/js/vendor/jquery.min.js', 'oo-embed-jquery'); } else { xEmbedScript(); } } catch (e) { xLogError(e); throw e; } </script> <!-- End OrderOnline Embed Code -->
+        </div>
+    </div>
+    
+    <div id="lightbox" class="lightbox" onclick="this.style.display='none'">
+        <div class="lightbox-container" onclick="event.stopPropagation()">
+            <span class="lightbox-close" onclick="document.getElementById('lightbox').style.display='none'">&times;</span>
+            <img id="lightbox-img">
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        const mainSwiper = new Swiper('#main-slider', { 
+            pagination: { el: '.swiper-pagination', clickable: true },
+            autoplay: { delay: 5000, disableOnInteraction: false }
+        });
+
+        const videos = document.querySelectorAll('.slide-video');
+        videos.forEach(video => {
+          video.onplay = () => mainSwiper.autoplay.stop();
+          video.onended = () => {
+            mainSwiper.slideNext();
+            mainSwiper.autoplay.start();
+          };
+          video.onpause = () => {
+            if(!video.ended) mainSwiper.autoplay.start();
+          };
+        });
+
+        function selectVariant(el, price, name, image) {
+            document.querySelectorAll('.variant-card').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('selected-variant-name').innerText = name;
+            
+            if(price) document.getElementById('display-price').innerText = 'Rp ' + Number(price).toLocaleString('id-ID');
+            
+            if (image) {
+                const mainImg = document.getElementById('main-product-img');
+                if (mainImg) {
+                    mainImg.src = image;
+                    const targetIndex = 0;
+                    if (mainSwiper) mainSwiper.slideTo(targetIndex);
+                }
+            }
+
+            const summary = document.getElementById('variant-summary');
+            if (summary) {
+              // Fixed: Escape backticks to prevent premature termination of outer template literal
+              summary.innerHTML = `
+                <div class="summary-card">
+                    <img src="${image}" class="summary-img">
+                    <div class="summary-info">
+                        <div class="summary-title">Magnetic Watch Strap</div>
+                        <div class="summary-variant-name">${name}</div>
+                    </div>
+                    <i class="fas fa-check-circle summary-check"></i>
+                </div>`;
+            }
+        }
+
+        function toggleDropdown(el) { el.classList.toggle('active'); el.nextElementSibling.classList.toggle('active'); }
+        function scrollToOrder() { 
+          const target = document.getElementById('order-section');
+          if (target) target.scrollIntoView({ behavior: 'smooth' }); 
+        }
+        function openLightbox(src) { 
+          const img = document.getElementById('lightbox-img');
+          if (img) img.src = src; 
+          const lb = document.getElementById('lightbox');
+          if (lb) lb.style.display = 'flex'; 
+        }
+        
+        function updateShippingDate() {
+            const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
+            const today = new Date();
+            const start = new Date(today);
+            start.setDate(today.getDate() + 3);
+            const end = new Date(today);
+            end.setDate(today.getDate() + 6);
+            
+            let dateStr = "";
+            if (start.getMonth() === end.getMonth()) {
+                dateStr = start.getDate() + " - " + end.getDate() + " " + months[start.getMonth()];
+            } else {
+                dateStr = start.getDate() + " " + months[start.getMonth()] + " - " + end.getDate() + " " + months[end.getMonth()];
+            }
+            
+            const el = document.getElementById('dynamic-shipping-date');
+            if (el) el.innerText = "Garansi Tiba: " + dateStr;
+        }
+
+        function updateReviewDates() {
+            const els = document.querySelectorAll('.dynamic-date');
+            els.forEach(el => {
+                const daysAgo = parseInt(el.getAttribute('data-days-ago')) || 0;
+                const date = new Date();
+                date.setDate(date.getDate() - daysAgo);
+                
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const year = date.getFullYear();
+                
+                el.innerText = day + '/' + month + '/' + year;
+            });
+        }
+
+        function startTimer(duration, display) {
+            let timer = duration, hours, minutes, seconds;
+            setInterval(function () {
+                hours = Math.floor(timer / 3600);
+                minutes = Math.floor((timer % 3600) / 60);
+                seconds = Math.floor(timer % 60);
+
+                const hDisplay = hours < 10 ? "0" + hours : hours;
+                const mDisplay = minutes < 10 ? "0" + minutes : minutes;
+                const sDisplay = seconds < 10 ? "0" + seconds : seconds;
+
+                if (display) display.textContent = hDisplay + " : " + mDisplay + " : " + sDisplay;
+
+                if (--timer < 0) {
+                    timer = duration;
+                }
+            }, 1000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateShippingDate();
+            updateReviewDates();
+            
+            const firstVariant = document.querySelector('.variant-card');
+            if(firstVariant) (firstVariant).click();
+
+            const timerDisplay = document.querySelector('#timer');
+            if(timerDisplay) {
+                const durationHours = 3;
+                startTimer(3600 * durationHours, timerDisplay);
+            }
+        });
+    </script>
+</body>
+</html>
